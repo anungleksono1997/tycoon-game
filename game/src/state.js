@@ -64,9 +64,7 @@ export function createState(random) {
     nextCustomerId: 1,
     spawnIn: 1,
     selectedPlot: -1,
-    selectedShop: -1,
     hoverPlot: -1,
-    paused: false,
     speed: 1,
     mode: 'classic',
     dayBanner: '',
@@ -162,15 +160,4 @@ export function awardMedal(state, id) {
 export function setDayBanner(state, text) {
   state.dayBanner = text;
   state.dayBannerTime = 4;
-}
-
-/** Count today's happy and angry customers for the ledger. */
-export function countMood(state) {
-  let happy = 0;
-  let angry = 0;
-  for (const c of state.customers) {
-    if (c.mood === 'happy') happy += 1;
-    if (c.mood === 'angry') angry += 1;
-  }
-  return { happy, angry };
 }

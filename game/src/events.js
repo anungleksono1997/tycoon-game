@@ -19,7 +19,7 @@ export function trendLine(state) {
   return `Today the town wants ${SHOPS[state.trend].name} — ${state.trendReason}.`;
 }
 
-/** Book a festival for tomorrow: $150, paid with tomorrow's bills — traffic ×1.6 if the sun holds. */
+/** Book a festival for tomorrow: $150, charged on the booking day's bills — traffic ×1.6 if the sun holds. */
 export function bookFestival(state) {
   if (state.festivalBooked || state.cash < FESTIVAL_FEE) return false;
   state.festivalBooked = true;

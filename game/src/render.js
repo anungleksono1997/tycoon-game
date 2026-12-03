@@ -26,7 +26,7 @@ export const LAYOUT = {
   festival: { x: 1116, y: 604, w: 156, h: 104 },
   modeClassic: { x: 430, y: 520, w: 200, h: 52 },
   modeDaily: { x: 650, y: 520, w: 200, h: 52 },
-  titleStart: { x: 490, y: 592, w: 300, h: 56 },
+  titleStart: { x: 490, y: 584, w: 300, h: 56 },
 };
 
 /** The build card for shop `i` in the bottom bar. */
@@ -227,7 +227,7 @@ export function createRenderer(canvas) {
     } else if (c.mood === 'angry') {
       text(ctx, '!', c.x + 9, c.y - 20, 13, PALETTE.red, FONT_UI, 'left', 'bold');
     }
-    if (c.want >= 0 && (c.phase === 'toShop' || c.phase === 'queue' || c.phase === 'browse')) {
+    if (c.want >= 0 && (c.phase === 'queue' || c.phase === 'browse')) {
       text(ctx, SHOPS[c.want].sign, c.x, c.y - 28, 10, c.color, FONT_UI, 'center', 'bold');
     }
   }
@@ -245,10 +245,12 @@ export function createRenderer(canvas) {
     text(ctx, money(state.cash), 640, 38, 34, state.cash < 0 ? PALETTE.red : PALETTE.goldBright, FONT, 'center', 'bold');
     const streakLabel = state.streak > 1 ? `STREAK ×${Math.min(state.streak, 5)} — profit ×${Math.min(state.streak, 5)}` : state.streak === 1 ? 'STREAK ×1 — one good day' : 'NO STREAK — a profitable day starts one';
     text(ctx, streakLabel, 640, 56, 11, state.streak > 1 ? PALETTE.green : PALETTE.muted, FONT_UI, 'center', 'bold');
-    // Right: day, weather, season progress.
-    text(ctx, `DAY ${state.day}/${SEASON_DAYS}`, 1264, 26, 15, PALETTE.cream, FONT_UI, 'right', 'bold');
+    // Right: day, weather, and how far the street is from its goal.
+    text(ctx, `DAY ${state.day}/${SEASON_DAYS}`, 1264, 22, 15, PALETTE.cream, FONT_UI, 'right', 'bold');
     const w = WEATHER[state.weather];
-    text(ctx, `${w.name} · goal ${money(WIN_NET_WORTH)} net worth`, 1264, 46, 12, w.color, FONT_UI, 'right');
+    text(ctx, `${w.name} · goal ${money(WIN_NET_WORTH)} net worth`, 1264, 38, 12, w.color, FONT_UI, 'right');
+    const toGo = Math.max(0, WIN_NET_WORTH - netWorth(state));
+    text(ctx, `NET WORTH ${money(netWorth(state))} · ${money(toGo)} TO GO`, 1264, 54, 12, PALETTE.goldBright, FONT_UI, 'right');
     // Day banner under the HUD.
     if (state.dayBannerTime > 0 && state.dayBanner) {
       ctx.font = 'bold 13px system-ui, -apple-system, "Segoe UI", sans-serif';
@@ -298,8 +300,9 @@ export function createRenderer(canvas) {
     if (state.lastDay) {
       const d = state.lastDay;
       text(ctx, `Day ${d.day}: sales ${money(d.sales)}`, p.x + 10, p.y + 388, 11, PALETTE.cream, FONT_UI, 'left');
-      text(ctx, `bills ${money(-d.bills)} · profit ${money(d.finalProfit)}`, p.x + 10, p.y + 404, 11, d.finalProfit >= 0 ? PALETTE.green : PALETTE.red, FONT_UI, 'left');
-      text(ctx, `cash now ${money(state.cash)}`, p.x + 10, p.y + 420, 11, PALETTE.cream, FONT_UI, 'left');
+      text(ctx, `bills ${money(-d.bills)}`, p.x + 10, p.y + 404, 11, PALETTE.muted, FONT_UI, 'left');
+      text(ctx, `profit ${money(d.finalProfit)}`, p.x + 10, p.y + 420, 11, d.finalProfit >= 0 ? PALETTE.green : PALETTE.red, FONT_UI, 'left');
+      text(ctx, `cash now ${money(state.cash)}`, p.x + 10, p.y + 436, 11, PALETTE.cream, FONT_UI, 'left');
     } else {
       text(ctx, 'Day 1: no sales yet.', p.x + 10, p.y + 388, 11, PALETTE.muted, FONT_UI, 'left');
       text(ctx, 'Build a shop and', p.x + 10, p.y + 404, 11, PALETTE.muted, FONT_UI, 'left');
@@ -472,14 +475,14 @@ export function createRenderer(canvas) {
     text(ctx, 'BUY SHOPS · SERVE CUSTOMERS · DON’T GO BROKE', 640, 292, 24, PALETTE.ink, FONT, 'center', 'bold');
     text(ctx, `Reach ${money(WIN_NET_WORTH)} net worth by Day ${SEASON_DAYS} — or the street takes it all back.`, 640, 322, 15, PALETTE.dim, FONT_UI, 'center');
     // The brochure numbers.
-    const nums = '8 SHOPS · 12 PLOTS · 4 WEATHERS · 12 MEDALS · 2 MODES';
+    const nums = '8 SHOPS · 12 PLOTS · 3 WEATHERS · 12 MEDALS · 2 MODES';
     ctx.fillStyle = PALETTE.panel;
     rr(ctx, 640 - 300, 348, 600, 40, 8);
     ctx.fill();
     text(ctx, nums, 640, 374, 15, PALETTE.goldBright, FONT_UI, 'center', 'bold');
     // How it pays.
     text(ctx, 'Profitable days in a row build a STREAK that multiplies your profit — ×2, ×3, up to ×5.', 640, 420, 14, PALETTE.ink, FONT_UI, 'center');
-    text(ctx, 'One bad day resets it. A $150 FESTIVAL triples the crowd if the sun holds — and flops in the rain.', 640, 444, 14, PALETTE.ink, FONT_UI, 'center');
+    text(ctx, 'One bad day resets it. A $150 FESTIVAL packs the street ×1.6 if the sun holds — and flops in the rain.', 640, 444, 14, PALETTE.ink, FONT_UI, 'center');
     text(ctx, trendLine(state), 640, 468, 14, PALETTE.ink, FONT_UI, 'center', 'bold');
     // Modes.
     const modes = [
@@ -500,8 +503,8 @@ export function createRenderer(canvas) {
     rr(ctx, s.x, s.y, s.w, s.h, 10);
     ctx.fill();
     text(ctx, 'OPEN THE STREET', s.x + s.w / 2, s.y + 36, 20, PALETTE.ink, FONT_UI, 'center', 'bold');
-    text(ctx, 'Click a plot to build · 1–8 build · U upgrade · C price · F festival · Space pause · S speed · R restart', 640, 692, 12, PALETTE.dim, FONT_UI, 'center');
-    if (best > 0) text(ctx, `BEST NET WORTH ${money(best)}`, 640, 672, 13, PALETTE.dim, FONT_UI, 'center', 'bold');
+    text(ctx, 'Click a plot to build · 1–8 build · U upgrade · C price · F festival · Space pause · S speed · R restart', 640, 678, 12, PALETTE.dim, FONT_UI, 'center');
+    if (best > 0) text(ctx, `BEST NET WORTH ${money(best)}`, 640, 658, 13, PALETTE.dim, FONT_UI, 'center', 'bold');
   }
 
   function drawOver(state, best) {
@@ -546,6 +549,15 @@ export function createRenderer(canvas) {
     }
     y += 8;
     text(ctx, `TOTAL SALES ${money(state.totalSales)} · BEST DAY ${money(state.bestDay)} · BEST STREAK ×${state.bestStreak}`, 640, y, 13, PALETTE.cream, FONT_UI, 'center');
+    y += 22;
+    if (state.ledger.length > 0) {
+      const bestEntry = state.ledger.reduce((a, b) => (b.finalProfit > a.finalProfit ? b : a), state.ledger[0]);
+      const raw = bestEntry.sales - bestEntry.bills;
+      if (raw > 0) {
+        const mult = Math.round(bestEntry.finalProfit / raw);
+        text(ctx, `STREAK MATH — DAY ${bestEntry.day}: ${money(raw)} PROFIT ×${mult} STREAK = ${money(bestEntry.finalProfit)}`, 640, y, 13, PALETTE.green, FONT_UI, 'center');
+      }
+    }
     y += 26;
     text(ctx, `FINAL SCORE ${finalScore(state).toLocaleString('en-US')}  ·  NET WORTH ${money(worth)}  ·  BEST ${money(best)}`, 640, y, 15, PALETTE.goldBright, FONT_UI, 'center', 'bold');
     // Medals earned.

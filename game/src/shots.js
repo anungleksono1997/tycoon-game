@@ -74,7 +74,7 @@ export function stageShot(name, state) {
     return { screen: SCREEN_TITLE, best: 8420 };
   }
   if (name === 'play') {
-    simulate(state, 6 * 22 + 3);
+    simulate(state, 6 * 22 + 6);
     // Leave an empty plot selected so the build menu is open over the street.
     const empty = state.plots.findIndex((p) => p.shop === null);
     state.selectedPlot = empty >= 0 ? empty : 0;

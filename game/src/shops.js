@@ -77,7 +77,6 @@ export function buildShop(state, plotIndex, shopIndex) {
   plot.builtDay = state.day;
   plot.servedToday = 0;
   state.selectedPlot = plotIndex;
-  state.selectedShop = shopIndex;
   awardMedal(state, 'first-shop');
   const built = state.plots.filter((p) => p.shop !== null).length;
   if (built >= 6) awardMedal(state, 'six-shops');

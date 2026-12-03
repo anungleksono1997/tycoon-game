@@ -21,7 +21,7 @@ export const START_CASH = 500;
 /** Daily ground rent for the street, before any shop's own upkeep. */
 export const DAILY_RENT = 25;
 
-/** Festival fee, paid when you book one; a sunny festival day triples its value. */
+/** Festival fee, paid when you book one; a sunny festival day packs the street ×1.6. */
 export const FESTIVAL_FEE = 150;
 
 /** Streak cap: consecutive profitable days multiply that day's profit, up to this. */
