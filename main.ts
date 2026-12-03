@@ -7,12 +7,12 @@
 // the vendored make.fun library. The game itself: buy shops on a 12-plot
 // street, serve named customers who walk in off the road, and do not go
 // broke — profitable days in a row build a STREAK that multiplies the next
-// profit, and a $150 FESTIVAL triples the crowd if the sun holds. Reach
+// profit, and a $150 FESTIVAL packs the street ×1.6 if the sun holds. Reach
 // $10,000 net worth by Day 30 and the Gold Street Festival is won.
 //
 // Verified 3 Dec 2026: two local runs write byte-identical output, sha256
-// 803325185ba28e8224fe684e4589dfe883d7555ba3581ff2c1a04af54a3597de
-// (dossier.json 743,179 bytes, under the 1.5 MiB cap; four screenshots, the
+// 8abed0278dc304542217778ad1c6ce2173357bbb9916e8927fc781133cab8443
+// (dossier.json 745,513 bytes, under the 1.5 MiB cap; four screenshots, the
 // play scene as cover, each a 1280x720 PNG under 256 KiB); `node --check`
 // clean on all game sources, zero external refs in game/, and a headless
 // playtest that builds a lemonade, earns sales at speed 3, and finishes a
